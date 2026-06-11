@@ -15,8 +15,7 @@ import numpy as np
 from typing import Optional, Tuple, Union
 from pathlib import Path
 import logging
-
-from config import PreprocessingConfig, get_config
+from ocr_pipeline.config import PreprocessingConfig, get_config
 
 logger = logging.getLogger(__name__)
 

@@ -23,7 +23,7 @@ from ocr_pipeline.preprocess import ImagePreprocessor
 from ocr_pipeline.text_detector import TextDetector, TextRegion
 from ocr_pipeline.gemini_ocr import GeminiOCR, OCRResult
 from ocr_pipeline.postprocess import TextPostProcessor, StructuredOutput
-from ocr_pipeline.utils import shared_utility_function
+
 
 __version__ = "1.0.0"
 __author__ = "OCR Pipeline Team"
@@ -38,5 +38,4 @@ __all__ = [
     "OCRResult",
     "TextPostProcessor",
     "StructuredOutput",
-    "shared_utility_function",
 ]

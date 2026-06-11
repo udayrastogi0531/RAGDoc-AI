@@ -14,8 +14,7 @@ import logging
 from typing import List, Dict, Any, Optional, Union
 from dataclasses import dataclass
 from collections import defaultdict
-
-from config import PostProcessConfig, get_config
+from ocr_pipeline.config import PostProcessConfig, get_config
 
 # Try to import spellchecker, but make it optional
 try:
@@ -24,8 +23,7 @@ try:
 except ImportError:
     SPELLCHECKER_AVAILABLE = False
     logging.warning("pyspellchecker not installed. Spell correction disabled.")
-
-from gemini_ocr import OCRResult
+from ocr_pipeline.gemini_ocr import OCRResult
 
 logger = logging.getLogger(__name__)
 

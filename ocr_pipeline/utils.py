@@ -14,7 +14,7 @@ import json
 import logging
 import hashlib
 from pathlib import Path
-from typing import Union, List, Optional, Tuple
+from typing import Union, List, Optional, Tuple, Any
 from dataclasses import asdict
 
 import cv2
@@ -428,3 +428,74 @@ def calculate_file_hash(path: Union[str, Path]) -> str:
             hasher.update(chunk)
 
     return hasher.hexdigest()
+
+
+def merge_regions(regions: list, threshold: int = 15) -> list:
+    """
+    Merge overlapping or close text regions.
+    """
+    if not regions:
+        return []
+    
+    from ocr_pipeline.text_detector import TextRegion
+    
+    # Extract bounding boxes
+    bboxes = [r.bbox for r in regions]
+    merged_bboxes = []
+    
+    while bboxes:
+        bbox = bboxes.pop(0)
+        x1, y1, w1, h1 = bbox
+        
+        # Find overlapping or close boxes
+        overlap_idx = []
+        for i, other in enumerate(bboxes):
+            x2, y2, w2, h2 = other
+            
+            # Check overlap/proximity
+            h_overlap = not (x1 + w1 + threshold < x2 or x2 + w2 + threshold < x1)
+            v_overlap = not (y1 + h1 + threshold < y2 or y2 + h2 + threshold < y1)
+            
+            if h_overlap and v_overlap:
+                overlap_idx.append(i)
+                
+        if overlap_idx:
+            # Merge
+            for idx in sorted(overlap_idx, reverse=True):
+                other = bboxes.pop(idx)
+                x2, y2, w2, h2 = other
+                min_x = min(x1, x2)
+                min_y = min(y1, y2)
+                max_x = max(x1 + w1, x2 + w2)
+                max_y = max(y1 + h1, y2 + h2)
+                x1, y1, w1, h1 = min_x, min_y, max_x - min_x, max_y - min_y
+            
+            bboxes.insert(0, (x1, y1, w1, h1))
+        else:
+            merged_bboxes.append((x1, y1, w1, h1))
+            
+    return [TextRegion(bbox=box) for box in merged_bboxes]
+
+
+def draw_regions(image: np.ndarray, regions: list) -> np.ndarray:
+    """
+    Draw region bounding boxes on the image.
+    """
+    preview = image.copy()
+    for r in regions:
+        x, y, w, h = r.bbox
+        cv2.rectangle(preview, (x, y), (x + w, y + h), (0, 255, 0), 2)
+    return preview
+
+
+def crop_region(image: np.ndarray, region: Any, padding: int = 10) -> np.ndarray:
+    """
+    Crop a region from the image with padding.
+    """
+    h, w = image.shape[:2]
+    x, y, width, height = region.bbox
+    x1 = max(0, x - padding)
+    y1 = max(0, y - padding)
+    x2 = min(w, x + width + padding)
+    y2 = min(h, y + height + padding)
+    return image[y1:y2, x1:x2]

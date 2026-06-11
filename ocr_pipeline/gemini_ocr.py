@@ -1,4 +1,3 @@
-```
 """
 Gemini OCR Module for OCR Pipeline.
 
@@ -496,4 +495,3 @@ def extract_text_from_image(
     else:
         # Process entire image
         return ocr.extract_full_image_text(image)
-```

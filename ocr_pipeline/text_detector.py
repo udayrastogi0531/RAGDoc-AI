@@ -1,4 +1,3 @@
-```
 """
 Text Detection Module for OCR Pipeline.
 
@@ -297,6 +296,13 @@ class TextDetector:
 
         return regions
 
+    def draw_regions(self, image: np.ndarray, regions: List[TextRegion]) -> np.ndarray:
+        """
+        Draw region bounding boxes on the image.
+        """
+        return draw_regions(image, regions)
+
+
 
 def detect_text_regions(
     image: np.ndarray,
@@ -323,4 +329,3 @@ def detect_text_regions(
 
     detector = TextDetector(config)
     return detector.detect(image)
-```

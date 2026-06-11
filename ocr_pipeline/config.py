@@ -1,4 +1,3 @@
-```python
 """
 Configuration file for OCR Pipeline.
 
@@ -7,7 +6,7 @@ Contains all configurable settings for the OCR system.
 
 import os
 from pathlib import Path
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Optional
 
 # Load environment variables from.env file
@@ -18,7 +17,6 @@ try:
 except ImportError:
     pass  # python-dotenv not installed, will use system env vars
 
-from ocr_pipeline.utils import create_directory
 
 @dataclass
 class GeminiConfig:
@@ -128,18 +126,18 @@ class PipelineConfig:
     output_dir: Path = Path("output")
 
     # Component configurations
-    gemini: GeminiConfig = GeminiConfig()
-    preprocessing: PreprocessingConfig = PreprocessingConfig()
-    text_detector: TextDetectorConfig = TextDetectorConfig()
-    ocr: OCRConfig = OCRConfig()
-    postprocess: PostProcessConfig = PostProcessConfig()
+    gemini: GeminiConfig = field(default_factory=GeminiConfig)
+    preprocessing: PreprocessingConfig = field(default_factory=PreprocessingConfig)
+    text_detector: TextDetectorConfig = field(default_factory=TextDetectorConfig)
+    ocr: OCRConfig = field(default_factory=OCRConfig)
+    postprocess: PostProcessConfig = field(default_factory=PostProcessConfig)
 
     # Supported formats
     supported_image_formats: tuple = ("jpg", "jpeg", "png", "bmp", "tiff", "webp")
     supported_document_formats: tuple = ("pdf",)
 
     def __post_init__(self):
-        create_directory(self.output_dir)
+        self.output_dir.mkdir(parents=True, exist_ok=True)
 
 # Global configuration instance
 config = PipelineConfig()
@@ -158,9 +156,9 @@ def validate_config() -> bool:
 
     # Check output directory
     try:
-        create_directory(cfg.output_dir)
+        cfg.output_dir.mkdir(parents=True, exist_ok=True)
     except Exception as e:
         print(f"Warning: Could not create output directory: {e}")
 
     return True
-```
+
